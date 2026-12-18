@@ -1,0 +1,552 @@
+# Umbriel 配置 —— 从 ~/.config/niri/config.kdl 等效移植
+#
+# 原 niri 配置中的以下内容在 Umbriel 中没有一一对应的选项，已在相应位置注释：
+#   - layout 的 focus-ring（Umbriel 只有 border，没有独立 focus ring）
+#   - layout 的 preset-window-heights（Umbriel 主/次尺寸共用 extent_presets）
+#   - layout 的 background-color（Umbriel 的 colors.backdrop 另有用途）
+#   - shadow 的 spread
+#   - window-rule 的 draw-border-with-background
+#   - layer-rule 的 place-within-backdrop
+#   - niri 的 screenshot-path（截图路径现由 Noctalia 管理）
+#   - niri 的 debug.honor-xdg-activation-with-invalid-serial（对应 Umbriel 的
+#     [general] focus_on_activate，见下）
+#   - 各 bind 的 hotkey-overlay-title（显示在 niri 快捷键浮层里，Umbriel 无此功能）
+#   - 内联 GLSL 自定义动画（Umbriel 只接受 shader 文件路径，已单独移植见 shaders/）
+#
+# 保存后 Umbriel 会自动热重载；可用 `umbriel config validate` 检查。
+
+# ==============================================================================
+# General
+
+[general]
+mod_key = "Super"
+
+# niri: debug.honor-xdg-activation-with-invalid-serial。
+# 托盘图标、通知等发起的激活请求往往没有有效的输入 serial，Umbriel 默认
+# （false）只会把目标窗口标记为 urgent，不会真的切过去，表现就是“点托盘图标
+# 不跳转”。打开后恢复 niri 下的行为；代价是应用可以主动抢焦点。
+focus_on_activate = true
+
+# X11 应用默认只看到“逻辑分辨率”（1706x1066），合成器再放大 1.5 倍，Steam 和
+# X11 游戏因此发虚。打开后 X11 看到物理分辨率（2560x1600），按 1:1 渲染；
+# 配合 xwayland_xsettings = true，Umbriel 会告诉 GTK/Chromium/Electron/Steam
+# 按 1.5 倍绘制界面，所以不会变小。改动需要重启会话。
+xwayland_native_resolution = true
+# X11 游戏/Wine 用来枚举分辨率的 primary monitor。多屏时按需改成 HDMI-A-1。
+xwayland_primary_output = "eDP-1"
+
+# niri: spawn-at-startup "noctalia" 与各 spawn-sh-at-startup
+autostart = [
+  "noctalia",
+  # Umbriel 会把 [environment] 发布给 systemd user manager；--all 一次同步
+  # 包括 WAYLAND_DISPLAY 在内的全部变量，取代原来的 import-environment +
+  # 手工列变量的 dbus-update。
+  "dbus-update-activation-environment --systemd --all",
+  "fcitx5 -d",
+  # 需要一个 polkit 认证代理，否则需要提权的 GUI 程序弹不出授权窗口。
+  "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1",
+]
+# niri: hotkey-overlay { skip-at-startup }
+show_cheatsheet = false
+# niri: prefer-no-csd
+# （真正的开关在 [appearance] prefer_no_csd）
+
+# ==============================================================================
+# Environment
+# 与 niri 的 environment 块对应。Umbriel 自己管理 DISPLAY、WAYLAND_DISPLAY、
+# XDG_CURRENT_DESKTOP、XDG_SESSION_TYPE，这些不能在此覆盖。
+
+[environment]
+LANG = "zh_CN.UTF-8"
+# 不再设 LC_ALL：它会覆盖所有 LC_* 分类，LANG 已经足够。
+
+GTK_IM_MODULE = "fcitx"
+QT_IM_MODULE = "fcitx"
+XMODIFIERS = "@im=fcitx"
+SDL_IM_MODULE = "fcitx"
+GLFW_IM_MODULE = "fcitx"
+QT_IM_MODULES = "wayland;fcitx;ibus"
+
+# Qt 程序优先 Wayland，不支持时回退到 xcb；原来只写 wayland 会让个别
+# 只支持 xcb 的程序直接启动失败。
+QT_QPA_PLATFORM = "wayland;xcb"
+QT_QPA_PLATFORMTHEME = "qt6ct"
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+
+# GDK_SCALE 不再设置：1.5 缩放下强制 1 会让 GTK 按 1x 渲染再被放大，发虚。
+# 光标主题/尺寸由 [input.cursor] 经 XSETTINGS 通告给 X11 应用。
+
+EDITOR = "nvim"
+VISUAL = "nvim"
+SUDO_EDITOR = "nvim"
+SYSTEMD_EDITOR = "nvim"
+
+# 原 niri: WLR_DRM_DEVICES "/dev/dri/card1"
+# Umbriel 用 [drm] 排除 GPU，而不是选择某张卡。若确实需要指定 DRM 设备，
+# 请在启动 Umbriel 前导出 WLR_DRM_DEVICES；写在 [environment] 里可能为时已晚。
+# WLR_DRM_DEVICES = "/dev/dri/card1"
+
+# ==============================================================================
+# Outputs
+
+[output.HDMI-A-1]
+mode = "3840x2160@60"
+position = [0, 0]
+scale = 1.5
+transform = "normal"
+
+[output.eDP-1]
+mode = "2560x1600@180"
+#enabled = false
+position = [2560, 0]
+scale = 1.5
+transform = "normal"
+# HDR：auto = 仅当客户端请求时切 PQ/BT.2020；bit_depth 10 与 VRR 互斥
+hdr = "auto"
+bit_depth = 10
+
+[output.HEADLESS-1]
+  scale = 1.5
+# 原 niri 未给 eDP-1 设置 position（自动左右排列）。HDMI 的逻辑宽度为
+# 3840 / 1.5 = 2560，因此把 eDP 放在它右边，等价于原来的自动布局。
+
+# ==============================================================================
+# Layout
+# niri 的 layout 块。mode 默认就是 scrolling（与 niri 相同），显式写出更清楚。
+
+[layout]
+mode = "scrolling"
+gap = 12
+# niri: preset-column-widths { 0.33332, 0.5, 0.66667 }
+# 注意：Umbriel 的主/次尺寸循环共用这一组值，无法像 niri 那样给窗口高度单独一组。
+extent_presets = [0.333, 0.5, 0.667]
+
+[layout.scrolling]
+# niri: default-column-width { proportion 0.5; }
+default_extent_fraction = 0.5
+# niri: center-focused-column "never"
+center_focused = "never"
+
+# ==============================================================================
+# Input
+
+[input.keyboard]
+# niri 的 xkb {} 为空，沿用系统键盘布局；numlock 对应 numlock_toggle。
+numlock_toggle = true
+
+[input.touchpad]
+tap = true
+natural_scroll = true
+
+# niri: cursor { xcursor-theme "Bibata-Modern-Ice"; xcursor-size 34;
+#              hide-after-inactive-ms 15000 }
+[input.cursor]
+theme = "Bibata-Modern-Ice"
+size = 34
+follows_focus = true          # niri: warp-mouse-to-focus
+hide_timeout_ms = 15000
+
+# niri: gestures.dnd-edge-view-scroll
+# niri 的 dnd-edge-workspace-switch 没有独立开关；Umbriel 在总览里拖动窗口卡片时
+# 用同一组参数沿工作区轴滚动，因此这里一套配置即可覆盖两种边缘滚动。
+[input.drag_edge_scroll]
+enabled = true
+trigger_zone = 30
+delay_ms = 100
+max_speed = 1500.0
+
+# niri: warp-mouse-to-focus 已映射为 [input.cursor] follows_focus = true。
+# niri 中被注释的 focus-follows-mouse 保持关闭：
+# [input.focus]
+# follows_mouse = "sloppy"
+# hover_raises = false
+
+# ==============================================================================
+# Animation
+# niri 的 spring(damping-ratio, stiffness) 对应 Umbriel 的 "spring:<damping>,<stiffness>"。
+# niri 的 epsilon 没有对应项（Umbriel 自行决定收敛阈值）。
+
+[animation]
+enabled = true
+
+# ==============================================================================
+# Appearance
+# niri: prefer-no-csd；window-rule geometry-corner-radius 20 / clip-to-geometry true
+# border { on; width 3 }
+
+[appearance]
+prefer_no_csd = true
+border_width = 3
+corner_radius = 20
+# 默认 true 时，全屏窗口一律按不透明绘制并忽略窗口规则里的 opacity，
+# 所以 kitty 全屏后 background_opacity 失效、变成纯色背景。
+# 设为 false 后，应用自身半透明（或规则 opacity < 1）的全屏窗口会正常
+# 透出并模糊桌面；本身不透明的全屏窗口（视频、游戏）仍按不透明处理。
+opaque_fullscreen = false
+
+# niri: shadow { softness 30; spread 5; offset x=0 y=5; color "#0007" }
+# Umbriel 没有 spread；颜色在 [colors] shadow。
+[appearance.shadow]
+enabled = true
+softness = 30
+offset_x = 0
+offset_y = 5
+
+# niri: blur { passes 3; offset 3; noise 0.002; saturation 1.4 }
+[appearance.blur]
+enabled = true
+optimized = true
+passes = 3
+radius = 3
+noise = 0.002
+brightness = 0.9
+contrast = 0.9
+saturation = 1.4
+
+# ==============================================================================
+# Window rules
+# 规则按顺序合并，后写的同名字段覆盖前面的。
+
+# 所有窗口开启模糊，统一使用实时模糊（非缓存的壁纸模糊），全屏时也一样。
+[[window_rule]]
+blur = true
+blur_optimized = false
+
+# niri: 常规窗口背景透明才看得到模糊；Umbriel 同样只在透明处显示模糊。
+
+[[window_rule]]
+match.app_id = '^splayer$'
+match.title = 'SPlayer - 桌面歌词'
+blur = false
+blur_optimized = true
+
+# niri: VSCode / thunar / dolphin 常驻 90% 不透明度
+[[window_rule]]
+match.app_id = ['^thunar$', '^org[.]kde[.]dolphin$']
+opacity = 0.9
+
+# niri: window-rule { match is-active=false; opacity 0.9 }
+# 放在最后，让失焦窗口统一降为 90%。
+[[window_rule]]
+match.is_focused = false
+opacity = 0.9
+
+# ------------------------------------------------------------------------------
+# 浮动窗口（niri 的 open-floating true 列表）
+# niri 的一条规则里多个 match 是“或”关系；Umbriel 的 app_id 数组同样是“或”，
+# 而 app_id 与 title 同时出现时是“且”，所以需要拆成多条。
+
+[[window_rule]]
+match.app_id = [
+  '^org[.]gnome[.]Nautilus$',
+  'nm-connection-editor',
+  '^notebook$',
+  '^blueman-manager$',
+  '^flameshot$',
+  '^com[.]github[.]hluk[.]copyq$',
+  '^be[.]alexandervanhee[.]gradia$',
+  '^org[.]gnome[.]FileRoller$',
+  '^waypaper$',
+  '^clipse-gui$',
+  '^btrfs-assistant$',
+  '^markpix$',
+]
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^splayer$'
+match.title = 'SPlayer - 桌面歌词'
+default_floating = true
+
+[[window_rule]]
+match.title = '^画中画$'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^thunar$'
+match.title = '^重命名.+$'
+default_floating = true
+
+[[window_rule]]
+match.app_id = 'firefox$'
+match.title = '^Picture-in-Picture$'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^steam$'
+match.title = 'Friends List'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^blueberry[.]py$'
+match.title = '蓝牙'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^org[.]pulseaudio[.]pavucontrol$'
+match.title = '音量控制'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^org[.]gnome[.]clocks$'
+match.title = '时钟'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^fcitx$'
+match.title = 'Fcitx5 Input Window'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^thunar$'
+match.title = '文件操作进度'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^QQ$'
+match.title = '群聊的聊天记录'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^QQ$'
+match.title = '聊天记录'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^QQ$'
+match.title = '日历'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^QQ$'
+match.title = '重命名'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^QQ$'
+match.title = '图片查看器'
+default_floating = true
+
+[[window_rule]]
+match.title = 'Steam 设置'
+default_floating = true
+
+[[window_rule]]
+match.title = '另存为'
+default_floating = true
+
+# niri: window-rule { draw-border-with-background false }（chromium、VSCode、steam、
+# QQ、firefox、splayer、mihomo-party、showmethekey、trae-cn）
+# Umbriel 没有“只画边框不画背景”的选项：它本来就把边框画在窗口内容之外。
+# 无需配置。
+
+# ------------------------------------------------------------------------------
+# Noctalia 集成（不是 niri 配置的一部分，但 Umbriel + Noctalia 官方建议加）
+# 让 Noctalia 的设置窗口浮动并有合适尺寸。
+[[window_rule]]
+match.app_id = '^dev[.]noctalia[.]Noctalia$'
+default_floating = true
+default_floating_size_px = { width = 1020, height = 900 }
+
+# WorkBuddy（Electron 37，原生 Wayland）：先排除全局 xray 模糊的影响。
+# 失焦透明度保持全局规则（0.9），不在这里覆盖。
+[[window_rule]]
+match.app_id = '^WorkBuddy$'
+blur = false
+
+# ==============================================================================
+# Layer rules
+
+# Noctalia 官方推荐：模糊状态栏、通知、Dock、面板与 OSD。
+# Noctalia 的 bar/notification/osd 背景透明度是 0.4，原来的阈值 0.5 会把它们
+# 判定为“太透明”而完全跳过模糊，看起来就是纯透明。设为 0.3 后这些表面会参与
+# 模糊，同时仍然跳过完全透明的 dock（background_opacity = 0）。
+[[layer_rule]]
+match.namespace = '^noctalia-(bar-[^"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^"]*)$'
+blur = true
+blur_ignore_alpha = 0.3
+blur_popups = true
+
+# 这些面板浮在窗口上方，需要模糊实时内容而不是缓存的壁纸。
+# bar 本身只覆盖壁纸，但这里一并改为实时模糊，保持整个 shell 的表现一致。
+[[layer_rule]]
+match.namespace = '^noctalia-(bar-[^"]+|notification|dock|panel|attached-panel|osd)$'
+blur_optimized = false
+
+# niri: layer-rule { match namespace="mpvpaper" / "^noctalia-wallpaper*" /
+#                   "^linux-wallpaperengine*"; place-within-backdrop true }
+# Umbriel 没有 place-within-backdrop；壁纸类 layer-shell 由合成器按层处理，
+# 无需也无法逐条指定。
+
+# ==============================================================================
+# Keybinds
+# 定义 [keybinds] 会整体替换内置键位，因此下面列出了 niri 配置里的全部绑定。
+
+[keybinds]
+# --- 会话与外壳 ---
+"Mod+F2" = { action = "spawn pkill noctalia || noctalia", allow_when_locked = true }
+"Mod+F1" = { action = "spawn pkill fcitx5 || fcitx5", allow_when_locked = true }
+"Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
+
+"Mod+T" = { action = "spawn kitty", repeat = false }
+"Mod+A" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+Shift+F23" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+B" = { action = "spawn firefox", repeat = false }
+"Mod+C" = { action = "spawn /usr/bin/code", repeat = false }
+"Mod+E" = { action = "spawn thunar", repeat = false }
+"Mod+X" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Super+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
+"Ctrl+Alt+Delete" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+
+# --- 音频与亮度（与原 niri 一样走 wpctl / brightnessctl） ---
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true }
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn brightnessctl --class=backlight set +10%", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn brightnessctl --class=backlight set 10%-", allow_when_locked = true }
+
+# --- 总览与窗口 ---
+"Mod+Tab" = { action = "overview-toggle", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+
+# --- 焦点 ---
+"Mod+Left" = "window-focus-left"
+"Mod+Down" = "window-focus-down"
+"Mod+Up" = "window-focus-up"
+"Mod+Right" = "window-focus-right"
+"Mod+H" = "window-focus-left"
+"Mod+J" = "window-focus-down"
+"Mod+K" = "window-focus-up"
+"Mod+L" = "window-focus-right"
+
+# --- 移动窗口 / 列 ---
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+Down" = "window-move-down"
+"Mod+Ctrl+Up" = "window-move-up"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+Ctrl+H" = "column-move-left"
+"Mod+Ctrl+J" = "window-move-down"
+"Mod+Ctrl+K" = "window-move-up"
+"Mod+Ctrl+L" = "column-move-right"
+
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+
+# --- 跨显示器焦点 ---
+"Mod+Shift+Left" = "output-focus-left"
+"Mod+Shift+Down" = "output-focus-down"
+"Mod+Shift+Up" = "output-focus-up"
+"Mod+Shift+Right" = "output-focus-right"
+"Mod+Shift+H" = "output-focus-left"
+"Mod+Shift+J" = "output-focus-down"
+"Mod+Shift+K" = "output-focus-up"
+"Mod+Shift+L" = "output-focus-right"
+
+# --- 把列移到其他显示器 ---
+"Mod+Ctrl+Shift+Left" = "column-move-to-output-left"
+"Mod+Ctrl+Shift+Down" = "column-move-to-output-down"
+"Mod+Ctrl+Shift+Up" = "column-move-to-output-up"
+"Mod+Ctrl+Shift+Right" = "column-move-to-output-right"
+"Mod+Ctrl+Shift+H" = "column-move-to-output-left"
+"Mod+Ctrl+Shift+J" = "column-move-to-output-down"
+"Mod+Ctrl+Shift+K" = "column-move-to-output-up"
+"Mod+Ctrl+Shift+L" = "column-move-to-output-right"
+
+# --- 工作区切换 ---
+"Mod+Page_Down" = "workspace-next"
+"Mod+Page_Up" = "workspace-previous"
+"Mod+U" = "workspace-next"
+"Mod+I" = "workspace-previous"
+
+# --- 把列移到工作区 ---
+"Mod+Ctrl+Page_Down" = "column-move-to-workspace-next"
+"Mod+Ctrl+Page_Up" = "column-move-to-workspace-previous"
+"Mod+Ctrl+U" = "column-move-to-workspace-next"
+"Mod+Ctrl+I" = "column-move-to-workspace-previous"
+
+# --- 整体移动工作区 ---
+"Mod+Shift+Page_Down" = "workspace-move-down"
+"Mod+Shift+Page_Up" = "workspace-move-up"
+"Mod+Shift+U" = "workspace-move-down"
+"Mod+Shift+I" = "workspace-move-up"
+
+# --- 滚轮导航（垂直滚轮映射到列左右，与原 niri 一致） ---
+"Mod+WheelDown" = { action = "window-focus-right", cooldown_ms = 150 }
+"Mod+WheelUp" = { action = "window-focus-left", cooldown_ms = 150 }
+"Mod+Ctrl+WheelDown" = { action = "column-move-to-workspace-next", cooldown_ms = 150 }
+"Mod+Ctrl+WheelUp" = { action = "column-move-to-workspace-previous", cooldown_ms = 150 }
+"Mod+WheelRight" = "window-focus-right"
+"Mod+WheelLeft" = "window-focus-left"
+"Mod+Ctrl+WheelRight" = "column-move-right"
+"Mod+Ctrl+WheelLeft" = "column-move-left"
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+Ctrl+Shift+WheelDown" = "column-move-right"
+"Mod+Ctrl+Shift+WheelUp" = "column-move-left"
+
+# --- 数字工作区 ---
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+
+"Mod+Shift+1" = "column-move-to-workspace 1"
+"Mod+Shift+2" = "column-move-to-workspace 2"
+"Mod+Shift+3" = "column-move-to-workspace 3"
+"Mod+Shift+4" = "column-move-to-workspace 4"
+"Mod+Shift+5" = "column-move-to-workspace 5"
+"Mod+Shift+6" = "column-move-to-workspace 6"
+"Mod+Shift+7" = "column-move-to-workspace 7"
+"Mod+Shift+8" = "column-move-to-workspace 8"
+"Mod+Shift+9" = "column-move-to-workspace 9"
+
+# --- 列的吞并 / 弹出 ---
+"Mod+BracketLeft" = "window-consume-or-expel-left"
+"Mod+BracketRight" = "window-consume-or-expel-right"
+"Mod+Comma" = "window-consume-left"
+"Mod+Period" = "window-consume-or-expel-right"
+
+# --- 尺寸 ---
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-secondary-extent"
+# niri: reset-window-height。Umbriel 没有 reset，这里把行高恢复为整列（1.0）。
+"Mod+Ctrl+R" = "window-set-secondary-extent 1.0"
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+# niri: expand-column-to-available-width
+"Mod+Ctrl+F" = "window-set-primary-extent 1.0"
+# niri: center-visible-columns（Umbriel 只能居中当前列）
+"Mod+Ctrl+C" = "column-center"
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Equal" = "window-modify-primary-extent +0.1"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
+
+# --- 浮动与标签 ---
+"Mod+V" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+V" = { action = "window-focus-switch-floating", repeat = false }
+"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+
+# --- 截图（交给 Noctalia，等价于 niri 的三种 screenshot 动作） ---
+"Ctrl+Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+
+# --- 其他 ---
+# niri 的 allow-inhibiting=false 表示“快捷键被抑制时此绑定失效”，
+# 因此这里不加 allow_when_inhibited，行为与 niri 一致。
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", repeat = false }
+# 关闭内置屏电源（按一次即关屏；唤醒后如需再关屏，再按一次即可）。
+# 用 DPMS 而非 output-toggle(enabled=false)，后者会移除输出并触发 VT 切换失败。
+"Mod+Shift+P" = { action = "dpms-off eDP-1", repeat = false }
+
+[include.optional]
+files = ["noctalia.toml"]

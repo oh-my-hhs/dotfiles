@@ -26,6 +26,9 @@ alias grep='grep --color=auto'
 alias md='mkdir -p'
 alias rd=rmdir
 
+alias vim=nvim
+alias vi=nvim
+
 alias c='clear'
 ########
 if command -v exa >/dev/null
@@ -95,6 +98,6 @@ function proxy_stat
     printf "current proxy:$http_proxy\n"
 end
 if status is-interactive
-    pokego --no-title -r 1,3,6
+    pokego --no-title -r 1-8
     # Commands to run in interactive sessions can go here
 end

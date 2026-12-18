@@ -1,0 +1,509 @@
+config_version = 20
+
+[backdrop]
+blur_intensity = 0.9999999776482582
+
+[bar.default]
+capsule_border = "secondary"
+capsule_foreground = "primary"
+capsule_opacity = 0.3999999910593033
+end = [
+    "media",
+    "tray",
+    "notifications",
+    "clipboard",
+    "network",
+    "bluetooth",
+    "volume",
+    "brightness",
+    "battery",
+    "session",
+    "nextboot-selector"
+]
+font_family = "LXGW WenKai Medium"
+scale = 1.0500000081956387
+start = [ "cpu", "workspaces", "active_window", "launcher_2", "w-engine-widget", "launcher" ]
+thickness = 32
+widget_spacing = 4
+
+[calendar.account.personal_google]
+color = "primary"
+type = "google"
+
+[control_center]
+sidebar = "full"
+
+[desktop_widgets]
+schema_version = 2
+widget_order = [ "desktop-widget-0000000000000001", "desktop-widget-0000000000000002" ]
+
+    [desktop_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [desktop_widgets.widget.desktop-widget-0000000000000001]
+    box_height = 336.0
+    box_width = 832.0
+    cx = 432.0
+    cy = 224.0
+    output = "HDMI-A-1"
+    placement_height = 1440.0
+    placement_width = 2560.0
+    rotation = 0.0
+    type = "clock"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000001.settings]
+        background = false
+        clock_style = "digital"
+        color = "on_surface"
+        shadow = true
+
+    [desktop_widgets.widget.desktop-widget-0000000000000002]
+    box_height = 256.0
+    box_width = 688.0
+    cx = 381.2765197753906
+    cy = 229.284912109375
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "clock"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000002.settings]
+        background = false
+
+[dock]
+auto_hide = false
+background_opacity = 0.3499999921768904
+icon_shadow = true
+icon_size = 64
+magnification_scale = 1.7000000104308128
+smart_auto_hide = true
+
+[hooks]
+wallpaper_changed = "theme-sync.sh"
+
+[lockscreen_widgets]
+enabled = true
+schema_version = 2
+widget_order = [
+    "lockscreen-login-box@eDP-1",
+    "lockscreen-login-box@winit",
+    "lockscreen-login-box@WAYLAND-1",
+    "lockscreen-login-box@HDMI-A-1",
+    "lockscreen-widget-0000000000000001",
+    "lockscreen-widget-0000000000000002",
+    "lockscreen-login-box@HEADLESS-1",
+    "lockscreen-login-box@FALLBACK",
+    "lockscreen-login-box@TEST-VIRT",
+    "lockscreen-login-box@-a"
+]
+
+    [lockscreen_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@-a"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 990.0
+    cy = 898.0
+    output = "-a"
+    placement_height = 1080.0
+    placement_width = 1980.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@-a".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@FALLBACK"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 960.0
+    cy = 898.0
+    output = "FALLBACK"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@FALLBACK".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1"]
+    box_height = 196.0
+    box_width = 720.0
+    cx = 1280.0
+    cy = 1170.3538818359375
+    output = "HDMI-A-1"
+    placement_height = 1440.0
+    placement_width = 2560.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@HEADLESS-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 660.0
+    cy = 598.6666259765625
+    output = "HEADLESS-1"
+    placement_height = 720.0
+    placement_width = 1320.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@HEADLESS-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@TEST-VIRT"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 960.0
+    cy = 898.0
+    output = "TEST-VIRT"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@TEST-VIRT".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@WAYLAND-1"]
+    box_height = 196.0
+    box_width = 720.0
+    cx = 278.0
+    cy = 498.0
+    output = "WAYLAND-1"
+    placement_height = 500.0
+    placement_width = 415.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@WAYLAND-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 853.0
+    cy = 802.74658203125
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@winit"]
+    box_height = 196.0
+    box_width = 720.0
+    cx = 2138.6064453125
+    cy = 1499.0
+    output = "winit"
+    placement_height = 1499.0
+    placement_width = 2514.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@winit".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000001]
+    box_height = 400.0
+    box_width = 944.0
+    cx = 1280.0
+    cy = 701.8726806640625
+    output = "HDMI-A-1"
+    placement_height = 1440.0
+    placement_width = 2560.0
+    rotation = 0.0
+    type = "clock"
+
+        [lockscreen_widgets.widget.lockscreen-widget-0000000000000001.settings]
+        background_opacity = 0.0
+        center_text = true
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000002]
+    box_height = 176.0
+    box_width = 496.0
+    cx = 853.0
+    cy = 493.0373229980469
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "clock"
+
+        [lockscreen_widgets.widget.lockscreen-widget-0000000000000002.settings]
+        background = false
+
+[notification]
+layer = "overlay"
+
+[plugin_settings."tadomika_ari/w-engine"]
+w-engine-panel_open_near_click = true
+w-engine-panel_placement = "attached"
+
+[plugin_settings."yocraft/web-launcher"]
+icon_provider = "duckduckgo"
+links = [
+    "GitHub|https://github.com",
+    "Codeberg|https://codeberg.org",
+    "Bilibili|https://www.bilibili.com",
+    "Codeforces|https://codeforces.com/"
+]
+
+[plugins]
+enabled = [
+    "noctalia/bongocat",
+    "noctalia/kaomoji",
+    "noctalia/mpvpaper",
+    "h465855hgg/lyrics",
+    "yocraft/web-launcher",
+    "alexander/game-launcher",
+    "avivbintangaringga/nextboot-selector",
+    "tadomika_ari/w-engine",
+    "raycursive/niri-displays"
+]
+
+    [[plugins.source]]
+    kind = "git"
+    location = "https://github.com/noctalia-dev/official-plugins"
+    name = "official"
+
+    [[plugins.source]]
+    kind = "git"
+    location = "https://github.com/noctalia-dev/community-plugins"
+    name = "community"
+
+    [[plugins.source]]
+    enabled = false
+    kind = "path"
+    location = "~/dev/noctalia"
+    name = "my-plugins"
+
+[shell]
+avatar_path = "/home/hhs/.face/1791342037487.png"
+corner_radius_scale = 2.0
+
+    [shell.screenshot]
+    directory = "/home/hhs/Pictures/Screenshots"
+
+    [shell.shadow]
+    alpha = 0.9999999776482582
+
+[theme]
+builtin = "Rosé Pine"
+community_palette = "Zenbones"
+mode = "dark"
+source = "wallpaper"
+wallpaper_scheme = "soft"
+
+    [theme.templates]
+    builtin_ids = [ "btop", "cava", "gtk3", "gtk4", "hyprland", "kcolorscheme", "kitty", "luciole", "niri", "qt", "umbriel" ]
+    community_ids = [
+        "codex",
+        "opencode",
+        "pi-agent",
+        "pywalfox",
+        "driftwm",
+        "blender",
+        "neovim",
+        "obsidian",
+        "vscode",
+        "zed",
+        "steam",
+        "fastfetch",
+        "obs",
+        "papirus-icons",
+        "bat",
+        "fzf",
+        "tmux",
+        "yazi"
+    ]
+
+[wallpaper.default]
+path = "/home/hhs/Pictures/Wallpapers/e582ce12efed13df038e98a134ac25d1649d429a25b925eace8e44bc59f3c1b2.png"
+
+[wallpaper.last]
+path = "/home/hhs/Pictures/Wallpapers/e582ce12efed13df038e98a134ac25d1649d429a25b925eace8e44bc59f3c1b2.png"
+
+[wallpaper.monitors.HDMI-A-1]
+path = "/home/hhs/Pictures/Wallpapers/【哲风壁纸】动漫-小黑猫-治愈.jpg"
+
+[wallpaper.monitors.HEADLESS-1]
+path = "/home/hhs/Pictures/Wallpapers/e582ce12efed13df038e98a134ac25d1649d429a25b925eace8e44bc59f3c1b2.png"
+
+[wallpaper.monitors.eDP-1]
+path = "/home/hhs/Pictures/Wallpapers/e582ce12efed13df038e98a134ac25d1649d429a25b925eace8e44bc59f3c1b2.png"
+
+[[wallpaper.favorite]]
+palette_source = "wallpaper"
+path = "/home/hhs/Pictures/Wallpapers/e582ce12efed13df038e98a134ac25d1649d429a25b925eace8e44bc59f3c1b2.png"
+theme_mode = "dark"
+wallpaper_scheme = "soft"
+
+[[wallpaper.favorite]]
+palette_source = "wallpaper"
+path = "/home/hhs/Pictures/Wallpapers/【哲风壁纸】动漫-小黑猫-治愈.jpg"
+theme_mode = "dark"
+wallpaper_scheme = "soft"
+
+[widget.brightness]
+show_label = false
+
+[widget.cpu]
+network_speed_compact = true
+
+[widget.launcher_2]
+type = "alexander/game-launcher:launcher"
+
+[widget.media]
+hide_artist = true
+max_length = 160
+title_scroll = "on_hover"
+
+[widget.network]
+show_label = false
+
+[widget.nextboot-selector]
+type = "avivbintangaringga/nextboot-selector:nextboot-selector"
+
+[widget.taskbar]
+inactive_opacity = 0.8
+only_active_workspace = true
+
+[widget.volume]
+show_label = false
+
+[widget.w-engine-widget]
+type = "tadomika_ari/w-engine:w-engine-widget"

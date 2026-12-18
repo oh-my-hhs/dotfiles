@@ -15,25 +15,40 @@ input {
     warp-mouse-to-focus
     //focus-follows-mouse
 }
-
+gestures{
+  dnd-edge-view-scroll {
+    trigger-width 30
+    delay-ms 100
+    max-speed 1500
+  }
+  dnd-edge-workspace-switch {
+    trigger-height 50
+    delay-ms 100
+    max-speed 1500
+  }
+}
 environment {
+  WLR_DRM_DEVICES "/dev/dri/card1"
   LANG "zh_CN.UTF-8"
-  LC_ALL "zh_CN.UTF-8"
 
-  //GTK_IM_MODULE "fcitx"不再需要
+  GTK_IM_MODULE "fcitx"
   QT_IM_MODULE "fcitx"
   XMODIFIERS "@im=fcitx"
   SDL_IM_MODULE "fcitx"
   GLFW_IM_MODULE "fcitx"
   QT_IM_MODULES "wayland;fcitx;ibus"
 
-  QT_QPA_PLATFORM "wayland"
+  // 加 xcb 兜底，避免个别仅支持 xcb 的 Qt 程序启动失败
+  QT_QPA_PLATFORM "wayland;xcb"
   QT_QPA_PLATFORMTHEME "qt6ct"
   ELECTRON_OZONE_PLATFORM_HINT "auto"
   XDG_SESSION_TYPE "wayland"
   XDG_CURRENT_DESKTOP "niri"
 
   EDITOR "nvim"
+  VISUAL "nvim"
+  SUDO_EDITOR "nvim"
+  SYSTEMD_EDITOR "nvim"
 }
 
 cursor {
@@ -48,17 +63,17 @@ cursor {
 output "HDMI-A-1" {
     mode "3840x2160@60.0000"
     //off
-    scale 1.7
     transform "normal"
+    scale 1.5
     position x=0 y=0
 }
 output "eDP-1" {
-    //mode "2560x1600@180.002"
-    mode "2560x1600@60.001"
-    off
+    mode "2560x1600@180.002"
+    //mode "2560x1600@60.001"
+    //off
     scale 1.5
     transform "normal"
-    position x=2259 y=0
+    //position x=3840 y=0
 }
 layout {
     gaps 12
@@ -95,7 +110,11 @@ layout {
 }
 spawn-at-startup "noctalia"
 //spawn-at-startup "dms" "run"
+// Umbriel 同款：一次同步包括 WAYLAND_DISPLAY 在内的全部变量到 systemd user manager
+spawn-sh-at-startup "dbus-update-activation-environment --systemd --all"
 spawn-sh-at-startup "fcitx5 -d"
+// polkit 认证代理：否则需要提权的 GUI 程序弹不出授权窗口
+spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
 
 hotkey-overlay {
     skip-at-startup
@@ -199,6 +218,12 @@ window-rule {
       blur true
     }
 }
+blur {
+  passes 3
+  offset 3 
+  noise 0.002
+  saturation 1.4
+}
 /-window-rule {
     match app-id=r#"^org\.keepassxc\.KeePassXC$"#
     match app-id=r#"^org\.gnome\.World\.Secrets$"#
@@ -236,49 +261,40 @@ window-rule {
   match title="另存为"
   open-floating true
 }
-blur {
-  passes 3
-  offset 3
-  noise 0.02
-  saturation 1.5
-}
 window-rule {
   match app-id="chromium"
-  match app-id="code"
+  match app-id="com.microsoft.VSCode"
   match app-id="steam"
   match app-id="QQ"
   match app-id="firefox"
   match app-id="splayer"
   match app-id="mihomo-party"
+  match app-id="one.alynx.showmethekey"
+  match app-id="trae-cn"
   draw-border-with-background false
 }
 window-rule {
-  match app-id="code"
-  match app-id="Thunar"
+  match app-id="com.microsoft.VSCode"
+  match app-id="thunar"
   match app-id="org.kde.dolphin"
   opacity 0.9
 }
 window-rule {
-  match is-active=false
-  opacity 0.8
+  match app-id="splayer" title="SPlayer - 桌面歌词"
+  background-effect {
+    xray false
+    blur false
+  }
 }
 window-rule {
-    geometry-corner-radius 20
-    //blur-radius 12
-//    background-effect {
-//      xray true
-//      blur {
-//        on
-//      }
-//    }
-    clip-to-geometry true
+  match is-active=false
+  opacity 0.9
 }
-
 // Set the overview wallpaper on the backdrop.
 layer-rule {
   match namespace="mpvpaper"
   match namespace="^noctalia-wallpaper*"
-  //match namespace="^we-layer*"
+  match namespace="^linux-wallpaperengine*"
   place-within-backdrop true
 }
 
@@ -292,20 +308,21 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
     Mod+T hotkey-overlay-title="启动终端: kitty" { spawn "kitty"; }
     Mod+A hotkey-overlay-title="软件列表" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Mod+Shift+F23 hotkey-overlay-title="软件列表" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+B hotkey-overlay-title="启动浏览器" {spawn "firefox";}
     Mod+C hotkey-overlay-title="启动代码编辑器" {spawn "/usr/bin/code";}
     Mod+E hotkey-overlay-title="启动文件管理器" {spawn "thunar";}
     Mod+X hotkey-overlay-title="启动剪贴板"{spawn "noctalia" "msg" "panel-toggle" "clipboard";}
     Super+Alt+L hotkey-overlay-title="锁定屏幕" { spawn "noctalia" "msg" "session" "lock"; }
     F1 allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill fcitx5 || fcitx5"; }
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
     XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
     XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
-    F10 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+"; }
-    F9 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
-    F12 allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
-    F11 allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+    //F10 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+"; }
+    //F9 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
+    //F12 allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    //F11 allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
     XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
 

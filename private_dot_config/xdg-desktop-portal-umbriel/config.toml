@@ -1,0 +1,12 @@
+# xdg-desktop-portal-umbriel 用户配置
+# 目的：RustDesk 请求 screencast 时，自动选中 HEADLESS-1 无头虚拟输出，
+#       不再弹出交互式选择器。
+# 原始默认 chooser 为 /usr/lib/umbriel-share-picker（交互式）。
+
+[screencast]
+chooser_cmd = "/home/hhs/.local/bin/umbriel-rustdesk-chooser"
+max_fps = 0
+
+[screenshot]
+cmd = ""
+color_pick_cmd = ""
